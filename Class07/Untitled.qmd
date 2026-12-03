@@ -1,0 +1,83 @@
+---
+title: "Class 7 - Intro to Machine Learning"
+author: "Istarlin Noor (TSS:200099335)"
+format: html
+editor: visual
+---
+
+## Background 
+
+This lab will explore a core machine learning method that is very popular in bioinformatics. This includes features like **clustering** and **dimensionality reduction**
+
+## K-means
+
+The main function in "base R" in k-means is known as `clustering()`. First make sure that the data we want to use is clustered and make sure that we are getting a good `rnorm`()` function: 
+
+```{r}
+# this will tell us how many things we want back: our outputs
+
+rnorm(10)
+```
+```{r}
+hist(rnorm(100000))
+```
+Provide 30 points that are centered at +3 and another set with a mean of +3
+
+```{r}
+tmp <- c(rnorm(30, mean = -3), rnorm(30, mean = +3))
+x <- cbind(tmp, rev(tmp))
+x
+```
+```{r}
+plot(x)
+```
+Try the function `kmeans()` on the input data `x`
+
+```{r}
+# Components showcase how to get the results of the cluster
+
+k <- kmeans(x, centers = 2)
+2
+```
+In order to get the results we can use the function `k$size` to access the results of each component.
+
+>Q1. How many points are in each cluster?
+
+```{r}
+k$size
+```
+>Q2. What "component" of the results object details cluser membership?
+
+```{r}
+k$cluster
+```
+>Q3. What "component" of the resultsobject details the cluster center?
+
+```{r}
+k$centers
+```
+>Q4. Are you able to create a figure of the results using the data with the points colored by cluster alongside the cluster centers?
+
+```{r}
+plot(x, col = c(1,2))
+```
+```{r}
+plot(x, col = k$cluster)
+points(k$centers, col = "blue", pch = 15)
+```
+>Q5. Run kmeans again and cluster it into 4 cluster that produces a results figure with boths points colored by cluster and showcases the cluster centers.
+
+```{r}
+k4 <-kmeans(x, centers = 4)
+k4
+
+k4$cluster
+
+k4$centers
+
+plot(x, col = k4$cluster)
+points(k$centers, col = "blue", pch = 15)
+```
+
+
+

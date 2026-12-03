@@ -1,0 +1,26 @@
+2026-11-10 21:05:53,560 Running on GPU
+2026-11-10 21:05:54,084 Found 5 citations for tools or databases
+2026-11-10 21:05:54,085 Query 1/1: HIV_PR_Dimer_0cdc9 (length 118)
+2026-11-10 21:05:57,426 Setting max_seq=508, max_extra_seq=1540
+2026-11-10 21:06:56,762 alphafold2_multimer_v3_model_1_seed_000 recycle=0 pLDDT=88.6 pTM=0.804 ipTM=0.791
+2026-11-10 21:07:02,484 alphafold2_multimer_v3_model_1_seed_000 recycle=1 pLDDT=91.6 pTM=0.841 ipTM=0.833 tol=0.376
+2026-11-10 21:07:02,485 alphafold2_multimer_v3_model_1_seed_000 took 59.5s (1 recycles)
+2026-11-10 21:07:08,377 alphafold2_multimer_v3_model_2_seed_000 recycle=0 pLDDT=88.7 pTM=0.801 ipTM=0.795
+2026-11-10 21:07:14,178 alphafold2_multimer_v3_model_2_seed_000 recycle=1 pLDDT=90.2 pTM=0.823 ipTM=0.82 tol=0.329
+2026-11-10 21:07:14,179 alphafold2_multimer_v3_model_2_seed_000 took 11.6s (1 recycles)
+2026-11-10 21:07:20,126 alphafold2_multimer_v3_model_3_seed_000 recycle=0 pLDDT=91.4 pTM=0.84 ipTM=0.833
+2026-11-10 21:07:25,966 alphafold2_multimer_v3_model_3_seed_000 recycle=1 pLDDT=93.8 pTM=0.871 ipTM=0.867 tol=0.181
+2026-11-10 21:07:25,967 alphafold2_multimer_v3_model_3_seed_000 took 11.7s (1 recycles)
+2026-11-10 21:07:31,959 alphafold2_multimer_v3_model_4_seed_000 recycle=0 pLDDT=92.7 pTM=0.848 ipTM=0.844
+2026-11-10 21:07:37,866 alphafold2_multimer_v3_model_4_seed_000 recycle=1 pLDDT=93.5 pTM=0.861 ipTM=0.86 tol=0.337
+2026-11-10 21:07:37,867 alphafold2_multimer_v3_model_4_seed_000 took 11.8s (1 recycles)
+2026-11-10 21:07:43,915 alphafold2_multimer_v3_model_5_seed_000 recycle=0 pLDDT=93.2 pTM=0.866 ipTM=0.858
+2026-11-10 21:07:49,872 alphafold2_multimer_v3_model_5_seed_000 recycle=1 pLDDT=94.8 pTM=0.885 ipTM=0.881 tol=0.375
+2026-11-10 21:07:49,873 alphafold2_multimer_v3_model_5_seed_000 took 11.9s (1 recycles)
+2026-11-10 21:07:49,972 reranking models by 'multimer' metric
+2026-11-10 21:07:49,972 rank_001_alphafold2_multimer_v3_model_5_seed_000 pLDDT=94.8 pTM=0.885 ipTM=0.881 ipSAE=0.767 pDockQ2=0.944
+2026-11-10 21:07:49,973 rank_002_alphafold2_multimer_v3_model_3_seed_000 pLDDT=93.8 pTM=0.871 ipTM=0.867 ipSAE=0.743 pDockQ2=0.934
+2026-11-10 21:07:49,973 rank_003_alphafold2_multimer_v3_model_4_seed_000 pLDDT=93.5 pTM=0.861 ipTM=0.86 ipSAE=0.738 pDockQ2=0.941
+2026-11-10 21:07:49,973 rank_004_alphafold2_multimer_v3_model_1_seed_000 pLDDT=91.6 pTM=0.841 ipTM=0.833 ipSAE=0.702 pDockQ2=0.928
+2026-11-10 21:07:49,973 rank_005_alphafold2_multimer_v3_model_2_seed_000 pLDDT=90.2 pTM=0.823 ipTM=0.82 ipSAE=0.691 pDockQ2=0.924
+2026-11-10 21:07:51,044 Done

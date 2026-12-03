@@ -1,0 +1,191 @@
+---
+title: "Class 7 - Intro to Machine Learning"
+author: "Istarlin Noor (TSS:200099335)"
+format: pdf
+editor: visual
+---
+
+## Background 
+
+This lab will explore a core machine learning method that is very popular in bioinformatics. This includes features like **clustering** and **dimensionality reduction**
+
+## K-means
+
+The main function in "base R" in k-means is known as `clustering()`. First make sure that the data we want to use is clustered and make sure that we are getting a good `rnorm`()` function: 
+
+```{r}
+# this will tell us how many things we want back: our outputs
+
+rnorm(10)
+```
+```{r}
+hist(rnorm(100000))
+```
+Provide 30 points that are centered at +3 and another set with a mean of +3
+
+```{r}
+tmp <- c(rnorm(30, mean = -3), rnorm(30, mean = +3))
+x <- cbind(tmp, rev(tmp))
+x
+```
+```{r}
+plot(x)
+```
+Try the function `kmeans()` on the input data `x`
+
+```{r}
+# Components showcase how to get the results of the cluster
+
+k <- kmeans(x, centers = 2)
+2
+```
+In order to get the results we can use the function `k$size` to access the results of each component.
+
+>Q1. How many points are in each cluster?
+
+```{r}
+k$size
+```
+>Q2. What "component" of the results object details cluser membership?
+
+```{r}
+k$cluster
+```
+>Q3. What "component" of the resultsobject details the cluster center?
+
+```{r}
+k$centers
+```
+>Q4. Are you able to create a figure of the results using the data with the points colored by cluster alongside the cluster centers?
+
+```{r}
+plot(x, col = c(1,2))
+```
+```{r}
+plot(x, col = k$cluster)
+points(k$centers, col = "blue", pch = 15)
+```
+>Q5. Run kmeans again and cluster it into 4 cluster that produces a results figure with boths points colored by cluster and showcases the cluster centers.
+
+```{r}
+k4 <-kmeans(x, centers = 4)
+k4
+
+k4$cluster
+
+k4$centers
+
+plot(x, col = k4$cluster)
+points(k4$centers, col = "blue", pch = 15)
+```
+## hierarchical CLustering
+
+```{r}
+# First the distances between the points in `x` must be calculated, and those distances will help preform the clustering.
+
+# calculate distance
+d <- dist(x)
+
+# preform the hierarchical clustering
+hc <- hclust(d)
+
+# plot the tree
+plot(hc)
+```
+```{r}
+# plot the tree and this time draw boxes around the two clusters
+
+plot(hc)
+rect.hclust(hc, k = 2, border = "red")
+
+# assign each point to one of the clusters and plot the points using the cluster assignments
+
+groups <- cutree(hc, k = 2)
+plot(x, col = groups)
+```
+
+## Principle Component Analysis
+
+PCA works as a dimensionality reduction method known for revealing patterns in complex data sets.
+
+### Analysis of UK Food Data
+
+First look at the data on eating habits of folks in the UK, and see if there is any patterns or trends. 
+
+### Data Import
+
+The data is available in the CSV format so us the `read.csv()` function:
+
+```{r}
+url <- "https://tinyurl.com/UK-foods" 
+x <- read.csv(url, row.names=1)
+x
+```
+>Q1. How many rows and columns are in the new data frame? What R functions could be used to answer this question?
+
+```{r}
+nrow(x)
+ncol(x)
+```
+>Q2. Which approach to solving the row names problem mentioned is more preffered? Is one approach more robust than another under certain circumstances?
+
+```{r}
+barplot(as.matrix(x), beside=T, col=rainbow(nrow(x)))
+```
+>Q3. Changing which optional argument in the `barplot()` function results in the following plot? 
+
+```{r}
+# by changing the T to an F
+barplot(as.matrix(x), bedside=F, col=rainbow(nrow(x)))
+```
+### Pairs plots and heatmaps
+
+One plot that is relatively useful for small datasets is a `pairs()` plot
+
+>Q1. The pairs() function can be used to generate all pairwise plots for the countries. What does it mean if the given point lies diagnolfor a plot?
+
+```{r}
+pairs(x, col=rainbow(nrow(x)), pch=16)
+```
+## PCA to the Rescue
+
+The main function of `base()` R for PCA is known as `prcomp` which will require us to transpose of the dataset.
+
+```{r}
+pca <- prcomp(t(x))
+```
+
+```{r}
+# pca results are doing well compared with term *variance captured*, which stems from the original
+
+summary (pca)
+
+# check pca results
+
+attributes(pca)
+
+# the main results is the `pca$x`, which can be used to ake a results figure known as a PCA plot
+
+pca$x
+```
+```{r}
+# create a ggplot
+
+library(ggplot2)
+
+ggplot(pca$x) + 
+  aes(PC1, PC2) +
+  geom_point(col = c("orange", "red", "blue", "darkgreen"))
+```
+Creating a "loadings" plot can showcase how the original dimensions contribute to the new PCA axis which is detailed in the `pca$rotation()` component in the results object.
+
+```{r}
+pca$rotation
+```
+
+```{r}
+ggplot(pca$rotation) + 
+  aes(PC1, row.names(pca$rotation)) + 
+  geom_col()
+```
+

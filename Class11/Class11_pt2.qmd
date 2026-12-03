@@ -1,0 +1,517 @@
+---
+title: "Class11"
+author: "Istarlin Noor(TSS:200099335)"
+format: pdf
+editor: visual
+---
+
+## Background
+
+We ran 3 Alphafold2 predictions
+
+-HIV-PR_monomer -HIV-PR_dimer -My find-a-gene protein sequence
+
+Here we analyze the resulting models and make some diagnostic plots inform on model reliability
+
+## 1. HIV_monomer
+
+```{r}
+results_dir <- "monomer_94b5b"
+```
+
+```{r}
+pdb_files <- list.files(path = results_dir, pattern = ".pdb", full.names = TRUE, ) 
+
+basename(pdb_files)
+```
+
+```{r}
+library(bio3d)
+
+pdbs <- pdbaln(pdb_files, fit=TRUE, exefile="msa")
+pdbs
+```
+
+### RMSD of all models to each other (i.e pairwise RMSD)
+
+```{r}
+rd <- rmsd(pdbs, fit=T)
+range(rd)
+```
+
+```{r}
+library(pheatmap)
+
+colnames(rd) <- paste0("m",1:5)
+rownames(rd) <- paste0("m",1:5)
+pheatmap(rd)
+
+```
+
+```{r}
+# Read a reference PDB structure
+pdb <- read.pdb("1hsg")
+```
+
+```{r}
+plotb3(pdbs$b[1,], typ="l", lwd=2, sse=pdb)
+points(pdbs$b[2,], typ="l", col="red")
+points(pdbs$b[3,], typ="l", col="blue")
+points(pdbs$b[4,], typ="l", col="darkgreen")
+points(pdbs$b[5,], typ="l", col="orange")
+abline(v=100, col="gray")
+
+```
+
+```{r}
+core <- core.find(pdbs)
+```
+
+```{r}
+core.inds <- print(core, vol=0.5)
+```
+
+```{r}
+xyz <- pdbfit(pdbs, core.inds, outpath="corefit_structures")
+```
+
+### RMSF - how far apart each amino acid is across all 5 ALphaFold models
+
+```{r}
+rf <- rmsf(xyz)
+
+plotb3(rf, sse=pdb)
+abline(v=100, col="gray", ylab="RMSF")
+
+```
+
+### Predicted Alignment Error for Domains
+
+```{r}
+
+# AlphaFold produces an output called PAE. The files below are files that produce a useful inter domain.
+
+library(jsonlite)
+
+# Listing of all PAE JSON files
+pae_files <- list.files(path=results_dir,
+                        pattern=".*model.*\\.json",
+                        full.names = TRUE)
+
+```
+
+```{r}
+pae1 <- read_json(pae_files[1],simplifyVector = TRUE)
+pae5 <- read_json(pae_files[5],simplifyVector = TRUE)
+
+attributes(pae1)
+
+```
+
+```{r}
+# Per-residue pLDDT scores 
+# same as B-factor of PDB..
+head(pae1$plddt) 
+```
+
+```{r}
+# Maximum PAE values are useful. The lower the PAE score the better
+
+pae1$max_pae
+
+pae5$max_pae
+```
+
+```{r}
+# Plot the number of residues for the PAE scores 
+
+plot.dmat(pae1$pae, 
+          xlab="Residue Position (i)",
+          ylab="Residue Position (j)")
+```
+
+```{r}
+plot.dmat(pae5$pae, 
+          xlab="Residue Position (i)",
+          ylab="Residue Position (j)",
+          grid.col = "black",
+          zlim=c(0,30))
+```
+
+```{r}
+plot.dmat(pae1$pae, 
+          xlab="Residue Position (i)",
+          ylab="Residue Position (j)",
+          grid.col = "black",
+          zlim=c(0,30))
+```
+
+### Read the AF msa
+
+```{r}
+aln_file <- list.files(path=results_dir,
+                       pattern=".a3m$",
+                        full.names = TRUE)
+aln_file
+```
+
+```{r}
+aln <- read.fasta(aln_file[1], to.upper = TRUE)
+
+```
+
+```{r}
+dim(aln$ali)
+```
+
+### Residue Conservation
+
+```{r}
+sim <- conserv(aln)
+```
+
+```{r}
+plotb3(sim[1:99], sse=trim.pdb(pdb, chain="A"),
+       ylab="Conservation Score")
+```
+
+```{r}
+con <- consensus(aln, cutoff = 0.9)
+con$seq
+
+```
+
+```{r}
+m1.pdb <- read.pdb(pdb_files[1])
+occ <- vec2resno(sim[1:99], m1.pdb$atom$resno)
+write.pdb(m1.pdb, o=occ, file="m1_conserv.pdb")
+```
+
+## 2. HIV-PR Dimer
+
+```{r}
+# load the models
+
+library(bio3d)
+
+results_dir <- "HIV_PR_Dimer_FULL_23119"
+
+pdb_files <- list.files(path = results_dir, pattern = ".pdb$", full.names = TRUE)
+
+basename(pdb_files)
+
+```
+
+```{r}
+# Align the files from the dimer results
+
+pdbs <- pdbaln(pdb_files, fit = TRUE, exefile = "MSA")
+```
+
+### RMSD
+
+```{r}
+dim(pdbs$ali)
+
+rd <- rmsd(pdbs, fit=TRUE)
+range(rd)
+```
+
+### RMSD Heatmap
+
+```{r}
+library(pheatmap)
+
+colnames(rd) <- paste0("m",1:5)
+rownames(rd) <- paste0("m",1:5)
+pheatmap(rd)
+
+```
+
+### RMSF
+
+```{r}
+core <- core.find(pdbs)
+```
+
+```{r}
+core.inds <- print(core, vol=0.5)
+```
+
+```{r}
+xyz <- pdbfit(pdbs, core.inds, outpath="dimer_corefit_structures")
+```
+
+```{r}
+rf <- rmsf(xyz)
+
+plotb3(rf, sse=pdb, ylab="RMSF")
+abline(v=100, col="gray")
+```
+
+### Read the AF msa
+
+```{r}
+# AlphaFold Alignment
+aln_file <- list.files(path=results_dir,
+                       pattern=".a3m$",
+                        full.names = TRUE)
+aln_file
+```
+
+```{r}
+aln <- read.fasta(aln_file[1], to.upper = TRUE)
+
+```
+
+```{r}
+dim(aln$ali)
+```
+
+### Residue Conservation 
+
+```{r}
+sim <- conserv(aln)
+```
+
+```{r}
+pdb <- read.pdb("1hsg")
+
+plotb3(sim[1:99], sse=trim.pdb(pdb, chain="A"),
+       ylab="Conservation Score")
+```
+
+```{r}
+con <- consensus(aln, cutoff = 0.9)
+con$seq
+
+```
+
+```{r}
+m1.pdb <- read.pdb(pdb_files[1])
+occ <- vec2resno(c(sim[1:99], sim[1:99]), m1.pdb$atom$resno)
+write.pdb(m1.pdb, o=occ, file="dimer_conserv.pdb")
+```
+
+### pLDDT and PAE score plots
+
+```{r}
+library(jsonlite)
+
+# Listing of all PAE JSON files
+pae_files <- list.files(path=results_dir,
+                        pattern=".*model.*\\.json",
+                        full.names = TRUE)
+
+```
+
+```{r}
+pae1 <- read_json(pae_files[1],simplifyVector = TRUE)
+pae5 <- read_json(pae_files[5],simplifyVector = TRUE)
+
+attributes(pae1)
+
+```
+
+```{r}
+# Per-residue pLDDT scores 
+#  same as B-factor of PDB..
+head(pae1$plddt) 
+```
+
+```{r}
+pae1$max_pae
+```
+
+```{r}
+pae5$max_pae
+```
+
+```{r}
+plot.dmat(pae5$pae, 
+          xlab="Residue Position (i)",
+          ylab="Residue Position (j)",
+          grid.col = "black",
+          zlim=c(0,30))
+
+```
+
+```{r}
+plot.dmat(pae1$pae, 
+          xlab="Residue Position (i)",
+          ylab="Residue Position (j)",
+          grid.col = "black",
+          zlim=c(0,30))
+
+```
+
+```{r}
+plot(pae1$plddt, type = "l", ylim = c(0,100), xlab = "Residue Position", ylab = "pLDDT", col = "blue")
+
+lines(pae5$plddt, col = "orange")
+
+abline(v = 99.5, col = "grey", lty = 2)
+
+
+```
+
+
+## 3. My Find-A-Gene Sequence
+
+```{r}
+# load the models
+
+library(bio3d)
+
+results_dir <- "Find_a_gene_50323"
+
+pdb_files <- list.files(path = results_dir, pattern = ".pdb$", full.names = TRUE)
+
+basename(pdb_files)
+
+```
+
+```{r}
+# Align the files from the dimer results
+
+pdbs <- pdbaln(pdb_files, fit = TRUE, exefile = "msa")
+```
+
+### RMSD
+
+```{r}
+dim(pdbs$ali)
+
+rd <- rmsd(pdbs, fit=TRUE)
+range(rd)
+```
+
+### RMSD Heatmap
+
+```{r}
+library(pheatmap)
+
+colnames(rd) <- paste0("m",1:5)
+rownames(rd) <- paste0("m",1:5)
+pheatmap(rd)
+```
+
+```{r}
+plotb3(pdbs$b[1,], typ="l", lwd=2, ylab="pLDDT", ylim=c(0,100))
+points(pdbs$b[2,], typ="l", col="red")
+points(pdbs$b[3,], typ="l", col="blue")
+points(pdbs$b[4,], typ="l", col="darkgreen")
+points(pdbs$b[5,], typ="l", col="orange")
+abline(v=100, col="gray")
+
+```
+
+### RMSF
+
+```{r}
+core <- core.find(pdbs)
+```
+
+```{r}
+core.inds <- print(core, vol=0.5)
+```
+
+```{r}
+xyz <- pdbfit(pdbs, core.inds, outpath="gene_corefit_structures")
+```
+
+```{r}
+rf <- rmsf(xyz)
+
+plotb3(rf, xlab= "Residue Position", ylab="RMSF")
+```
+
+### Read the AF msa
+
+```{r}
+# AlphaFold Alignment
+aln_file <- list.files(path=results_dir,
+                       pattern=".a3m$",
+                        full.names = TRUE)
+aln_file
+```
+
+```{r}
+aln <- read.fasta(aln_file[1], to.upper = TRUE)
+
+```
+
+```{r}
+dim(aln$ali)
+```
+
+### Residue Conservation
+
+```{r}
+sim <- conserv(aln)
+```
+
+```{r}
+query <- aln$ali[1,]
+gene_sim <- sim[query !="-"]
+
+length(gene_sim)
+
+plotb3(gene_sim, xlab="Residue Position", ylab="Conservation Score")
+```
+
+```{r}
+con <- consensus(aln, cutoff = 0.5)
+con$seq
+```
+
+```{r}
+m1.pdb <- read.pdb(pdb_files[1])
+occ <- vec2resno(gene_sim, m1.pdb$atom$resno)
+write.pdb(m1.pdb, o=occ, file="gene_conserv.pdb")
+```
+
+### pLDDT and PAE score plots
+
+```{r}
+library(jsonlite)
+
+results_dir <- "Find_a_gene_50323"
+
+# Listing of all PAE JSON files
+pae_files <- list.files(path=results_dir,
+                        pattern="scores_rank_.*\\.json",
+                        full.names = TRUE)
+
+basename(pae_files)
+
+pae1 <- read_json(pae_files[1],simplifyVector = TRUE)
+pae5 <- read_json(pae_files[5],simplifyVector = TRUE)
+
+```
+
+```{r}
+plot(pae1$plddt,
+     type = "l", col = "blue",
+     ylim = c(0, 100),
+     xlab = "Residue Position",
+     ylab = "pLDDT")
+
+lines(pae5$plddt, col = "orange")
+
+```
+
+```{r}
+plot.dmat(pae1$pae,
+          xlab = "Residue Position (i)",
+          ylab = "Residue Position (j)",
+          zlim = c(0, 30))
+```
+
+```{r}
+plot.dmat(pae5$pae,
+          xlab = "Residue Position (i)",
+          ylab = "Residue Position (j)",
+          zlim = c(0, 30))
+```
+
