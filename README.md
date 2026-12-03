@@ -7,4 +7,4 @@ My classwork from [BIMM 143 at UC San Diego] (https://bioboot.github.io/bimm143_
 - Class 07: [Machine Learning for Bioinformatics]()
 - Class 08: [Unsupervised Learning Project]()
 - Class 09: [Structural Bioinformatics Pt.1]()
-- Class 10: [Candy mini-project]
+- Class 10: [Candy mini-project]()
