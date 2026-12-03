@@ -1,0 +1,235 @@
+---
+title: "Class 18: Pertussis Mini Project"
+author: "Istarlin Noor (TSS: 200099335)"
+format: html
+editor: visual
+---
+
+## Background
+
+Pertussis also known as the whooping cough is a highly contagious respiratory disease caused by the bacterium *Bordetella pertussis*. It is characterized by severe coughing fits that can last for weeks and can be particularly dangerous for infants and young children. 
+
+Vaccination has significantly reduced the incidence of pertussis, but outbreaks still occur, especially in areas with low vaccination coverage.
+
+## Case Numbers Over Time
+
+>Q1. Assign the data from the `pertussis.csv` file to a variable called `cdc`. Then, create a scatter plot of the number of pertussis cases over time using the `ggplot2` package. Make sure to include appropriate labels for the axes and a title for the plot.
+
+```{r}
+
+```
+
+
+```{r}
+library(readr)
+cdc <- read.csv("pertussis.csv")
+#head(cdc)
+
+library(ggplot2)
+
+cdc <- read.csv("pertussis.csv")
+
+ggplot(cdc) + 
+  aes(x = Year, y = Cases) + geom_point() + geom_line(aes(group = 1)) + labs(title = "Pertussis Cases Over Time", x = "Year", y = "Number of Cases")
+```
+
+>Q2.Using the ggplot geom_vline() function add lines to your previous plot for the 1948 introduction of the wP vaccine (DTP) and the 1992 switch to aP vaccine (DTaP), along with the roll-out of “booster shots” in 2005 (Tdap). See example in the hint below. What do you notice?
+
+```{r}
+ggplot(cdc) + aes(x = Year, y = Cases) + geom_point() + geom_line(aes(group = 1)) + labs(title = "Pertussis Cases Over Time", x = "Year", y = "Number of Cases") + geom_vline(xintercept = 1948, color = "red", linetype = "dashed") + geom_vline(xintercept = 1992, color = "blue", linetype = "dashed") + geom_vline(xintercept = 2005, color = "green", linetype = "dashed") + geom_vline(xintercept = 2020, color = "gray", linetype = "dashed")
+```
+
+
+>Q3. Describe what happened after the introduction of the aP vaccine? Do you have a possible explanation for the observed trend?
+
+After the introduction of the aP vaccine in 1992, there was a noticeable decline in the number of pertussis cases. This trend suggests that the aP vaccine was effective in reducing the incidence of pertussis. However, it is important to note that while the aP vaccine is effective, it may not provide as long-lasting immunity as the wP vaccine, which could explain why there have been periodic outbreaks even after its introduction. 
+
+## The CMI-PB Project
+
+The goal of the CMI-PB project is to develop a predictive model for pertussis cases based on historical data. This model can help public health officials anticipate future outbreaks and implement timely interventions.
+
+
+```{r}
+# Allows us to read, write and process JSON data
+library(jsonlite)
+
+subject <- read_json("https://www.cmi-pb.org/api/subject", simplifyVector = TRUE) 
+
+head(subject)
+```
+
+>Q4. How many aP and wP infancy vaccinated subjects are in the dataset?
+
+```{r}
+table(subject$infancy_vac)
+```
+
+>Q5. How many Male and Female subjects/patients are in the dataset?
+
+```{r}
+table(subject$biological_sex)
+```
+
+>Q6. What is the breakdown of race and biological? Is it representative of the US population?
+
+No it is not represantative of the US population. The majority of the subjects are White, which does not reflect the racial diversity of the US population.
+
+```{r}
+table(subject$race, subject$biological_sex)
+```
+
+```{r}
+specimen <- read_json("https://www.cmi-pb.org/api/v5_1/specimen", simplifyVector = TRUE)
+
+head(specimen)
+```
+
+>Q10. Complete the code to join specimen and subject tables to make a new merged data frame containing all specimen records along with their associated subject details: 
+
+We need to join the two datasets together to have the full info we need about the specimens collected and who they are from.
+
+```{r}
+library(dplyr)
+
+meta <- inner_join(subject, specimen)
+head(meta)
+```
+
+```{r}
+dim(meta)
+```
+
+## Ab Data
+
+Read antibody titer levels: 
+
+```{r}
+titer <- read_json("https://www.cmi-pb.org/api/v5_1/plasma_ab_titer", simplifyVector = TRUE)
+
+head(titer)
+```
+
+>Q11. Now using the same procedure join meta with titer data so we can further analyze this data in terms of time of visit aP/wP, male/female etc.
+
+One more "join" to merge these data wiith all the other information we have about the subjects and specimens.
+
+```{r}
+abdata <- inner_join(titer, meta)
+head(abdata)
+```
+
+>Q12. How many specimens (i.e. entries in abdata) do we have for each isotype?
+
+```{r}
+table(abdata$isotype)
+```
+
+## Examine IgG Ab titer levels
+
+We can use diplyr and the `filter()` function to focus on IgG only:
+
+```{r}
+igg <- abdata |> 
+  filter(isotype == "IgG") 
+```
+
+```{r}
+ggplot(igg) + 
+  aes(MFI_normalised, antigen) + 
+  geom_boxplot()
+```
+
+>Q13. Complete the following code to make a summary boxplot of Ab titer levels (MFI) for all antigens:
+
+```{r}
+ggplot(igg) +
+  aes(MFI_normalised, antigen, col=infancy_vac) +
+  geom_boxplot() + 
+    xlim(0,75) +
+  facet_wrap(vars(visit), nrow=2)
+```
+
+>Q14. What antigens show differences in the level of IgG antibody titers recognizing them over time? Why these and not others?
+
+The antigens that show differences is FHA, FIM2/3, and PRN. 
+
+```{r}
+igg |> 
+  filter(visit < 9) |> 
+  ggplot() +
+  aes(MFI_normalised, antigen, col=infancy_vac) +
+  geom_boxplot(show.legend = FALSE) + 
+    xlim(0,75) +
+  facet_wrap(vars(visit), nrow=2)
+```
+
+>Q15. Filter to pull out only two specific antigens for analysis and create a boxplot for each. You can chose any you like. Below I picked a “control” antigen (“OVA”, that is not in our vaccines) and a clear antigen of interest (“FIM2/3”, one of the key virulence factors produced by the bacterium B. pertussis).
+
+```{r}
+ igg |>
+  filter(antigen %in% c("FIM2/3", "OVA")) |>
+  filter(visit %in% c(1:8)) |>
+  ggplot() +
+  aes(MFI_normalised, antigen, col=infancy_vac) +
+  geom_boxplot() + facet_wrap(vars(visit), nrow=2)
+```
+
+>Q16. What do you notice about these two antigens time courses? What other antigens follow this trend of FIM2/3 and why?
+
+The FIM2/3 antigen shows a clear difference in antibody titers between the aP and wP vaccinated groups, with the aP group having higher titers. The OVA antigen, which is not part of the vaccine, does not show any significant difference between the two groups. 
+
+>Q17. Do you see any clear difference in aP vs. wP responses?
+
+There is not a clear difference in the responses to the OVA antigen, but there is a clear difference in the responses to the FIM2/3 antigen, with the aP group having higher titers.
+
+>Q. Can you make a plot with a smooth trendline for aP and wP responses. 
+
+```{r}
+abdata |> 
+  filter(dataset == "2021_dataset") |> 
+  filter(isotype == "IgG") |>
+  filter(antigen == "PT") |>
+  ggplot() +
+    aes(x=planned_day_relative_to_boost,
+        y=MFI_normalised,
+        col=infancy_vac,
+        group=subject_id) +
+    geom_point() +
+    geom_line() +
+    geom_vline(xintercept=0, linetype="dashed") +
+    geom_vline(xintercept=14, linetype="dashed") + geom_smooth(se = FALSE, span = 0.4) +
+  labs(title="2021 dataset IgG PT",
+       subtitle = "Dashed lines indicate day 0 (pre-boost) and 14 (apparent peak levels)")
+```
+
+## Obtaining CMI-PB RNASeq Data
+
+```{r}
+url <- "https://www.cmi-pb.org/api/v2/rnaseq?versioned_ensembl_gene_id=eq.ENSG00000211896.7"
+
+rna <- read_json(url, simplifyVector = TRUE) 
+```
+
+```{r}
+#meta <- inner_join(specimen, subject)
+ssrna <- inner_join(rna, meta)
+```
+
+>Q18. Make a plot of the time course of gene expression for IGHG1 gene (i.e. a plot of visit vs. tpm).
+
+```{r}
+ggplot(ssrna) +
+  aes(visit, tpm, group=subject_id) +
+  geom_point() +
+  geom_line(alpha=0.2)
+```
+
+>Q19.: Change your last plot to use x axis of planned_day_relative_to_boost and filter to include only days less than 100. What do you notice about the expression of this gene (i.e. when is it at it’s maximum level)? 
+
+```{r}
+ggplot(ssrna) +
+  aes(planned_day_relative_to_boost, tpm, group=subject_id) +
+  geom_point() +
+  geom_line(alpha=0.2)
+```
+
