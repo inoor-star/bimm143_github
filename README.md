@@ -15,5 +15,5 @@ My classwork from [BIMM 143 at UC San Diego](https://bioboot.github.io/bimm143_F
 - Class 15: [Essential UNIX for Bioinformatics]()
 - Class 16: [Analyzing Sequencing Data in the Cloud]()
 - Class 17: [Genome Informatics]()
-- CLass 19: [Investigating Pertussis and Resurgence mini-project]()
-- Class 20: The End!
+- CLass 18: [Investigating Pertussis and Resurgence mini-project]()
+- Class 19: The End!
